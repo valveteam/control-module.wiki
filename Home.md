@@ -7,7 +7,7 @@ This is intended to describe the hardware and software functionality of the **co
 
 ### Functionality
 * The system sends an input voltage into the **valve module** to control the flow rate using "slow PWM".
-* The system is able to measure the the lux levels sent by the light module with sufficient precision & reliability over I2C.
+* The system is able to measure the the lux levels sent by the **light module** with sufficient precision & reliability over I2C.
 * The system is able to provide a linear flow response which is proportionate to the light levels.
 * The system has tunable lower and upper thresholds to control the minimum light level to allow flow and maximum light level to completely open the valve.
 * The system has tunable pulse widths/duty cycle lengths for easy debugging and can be optimised to improve the reliability of the valve. (the system is no longer restrained by the flow rate as the PWM can be made faster to respond to high flow rates)
