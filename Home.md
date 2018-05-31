@@ -29,7 +29,7 @@ This is intended to describe the hardware and software functionality of the **co
 ### Supportability
 * The system is built from cheap and readily available parts
 
-##Hardware
+## Hardware
 The control module boasts
 * Power regulation circuits to down-convert high unstable voltage from solar panel to 5V and 3.3V required by the rest of the circuit.
 * Power Status LEDs for 12V, 5V and 3.3V
@@ -43,4 +43,39 @@ The control module boasts
 
 ![Control Module PCB](https://imgur.com/bj9PgSz.jpg)
 
-##Software
+## Software
+###  Tunable functionality
+```cpp
+  //Changing pulse width
+  // note that analog read is between 0 and 1023
+  pWidth = 1000 + (9000.00*analogRead(analogPin3)/1023.00); //goes from 1 Hz to 0.1 Hz.
+  
+  //tuning circuit
+  lBound = analogRead(analogPin1) + 500; // lower bound from 500 - 1523
+  uBound = (analogRead(analogPin2)*2) + 19000; //upper bound from 19000 - 21046 
+```
+### Adding an integrator to the input
+```cpp
+  //BH1750 - reading light levels
+  //Averages the light level wrt pWidth
+  luxAvg=0;
+  while (i<pWidth)
+  {
+    lux = lightMeter.readLightLevel();
+    luxAvg = luxAvg+lux;
+    i++;
+  };
+  luxAvg = luxAvg/pWidth;
+  i=0;
+```
+### The slow PWM code
+```cpp
+    //solenoid varying
+    tau = pWidth*((lux-lBound)/(uBound-lBound)); //goes to zero when lux is at lBound and to one when lux is at uBound
+    digitalWrite(sPin2, HIGH);
+    digitalWrite(LED_BUILTIN, HIGH); 
+    delay(tau);                       
+    digitalWrite(sPin2, LOW);
+    digitalWrite(LED_BUILTIN, LOW);
+    delay(pWidth-tau);
+```
