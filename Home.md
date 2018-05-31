@@ -28,5 +28,17 @@ This is intended to describe the hardware and software functionality of the **co
 
 ### Supportability
 * The system is built from cheap and readily available parts
-** Arduino Micro
-** Standard electrical parts
+
+##Hardware
+The control module boasts
+* Power regulation circuits to down-convert high unstable voltage from solar panel to 5V and 3.3V required by the rest of the circuit.
+* Power Status LEDs for 12V, 5V and 3.3V
+* Ardiuin Micro as the main microcontroller to integrate **light module** & **solenoid module** to meet the problem specification.
+* Adjustment and test circuits to help debug and optimise functionality
+* Expansion port to allow the addition of another module, with a jumper to select between 5V and 3.3V.
+* MOSFET Circuits to isolate 3.3V circuits from 5V circuits.
+* I2C Repeaters to isolate capacitance as well as step up I2C voltages from 3.3V to 5V
+
+![Control Module Schematic](https://imgur.com/GXw5ZXs)
+![Control Module PCB](https://imgur.com/bj9PgSz)
+##Software
