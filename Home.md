@@ -1,8 +1,8 @@
-#The control module
-##Introduction
+# The control module
+## Introduction
 This is intended to describe the hardware and software functionality of the **control module** for the *Solar Powered Valve*. 
-##Specification
-###Functionality
+## Specification
+### Functionality
 *The system sends an input voltage into the **valve module** to control the flow rate using "slow PWM".
 *The system is able to measure the the lux levels sent by the light module with sufficient precision & reliability over I2C.
 *The system is able to provide a linear flow response which is proportionate to the light levels.
