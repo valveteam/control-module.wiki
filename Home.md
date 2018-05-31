@@ -39,6 +39,8 @@ The control module boasts
 * MOSFET Circuits to isolate 3.3V circuits from 5V circuits.
 * I2C Repeaters to isolate capacitance as well as step up I2C voltages from 3.3V to 5V
 
-![Control Module Schematic](https://imgur.com/GXw5ZXs)
-![Control Module PCB](https://imgur.com/bj9PgSz)
+![Control Module Schematic](https://imgur.com/GXw5ZXs.jpg)
+
+![Control Module PCB](https://imgur.com/bj9PgSz.jpg)
+
 ##Software
