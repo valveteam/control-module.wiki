@@ -26,5 +26,5 @@ This is intended to describe the hardware and software functionality of the **co
 * The system is limited by the performance of the solenoid valve which is only able to cope with frequencies up to 20 Hz. 
 * The system software is completely open source and can be altered for other flow regulation uses.
 
-## Software
+### Software
 * The system is built from cheap and readily available parts
