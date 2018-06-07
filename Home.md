@@ -1,11 +1,11 @@
 ---
 author: Jason Too
-lastUpdated: 4-6-2018
+lastUpdated: 07-06-2018
 email: jyjt3@cam.ac.uk
 ---
 
 
-# The Control Module
+ # The Control Module
 
 ![The Control Module](https://imgur.com/bj9PgSz.jpg)
 
@@ -13,28 +13,35 @@ email: jyjt3@cam.ac.uk
 The control module was designed to implement part of our team's proposed solution to meet the objectives of the design specification. The module was implemented to interface between the **flow module** and **light module** so that the right flow rates can be achieved alongside with some user debugging features.
 This is intended to describe the hardware and software functionality of the **control module** for the *Solar Powered Valve*. 
 
+[NOTE](#mistakes-in-the-design) :
+* AREF Pin in the Schematic should be **FLOATING** and **NOT** left connected to **GROUND** as the [schematic](#control-module-schematic) & [PCB](#control-module-pcb) suggests. Doing this may result in damage being done to the Arduino. 
+* The I2C repeaters **WILL** cause the I2C on the Arduino Micro to malfunction if not connected to the **light module** due to the lack of pull up resistors.
 <!-- TOC -->
 
-- [The Control Module](#the-control-module)
-    - [Introduction](#introduction)
-    - [Design Process](#design-process)
-        - [Design Specifications](#design-specifications)
-            - [Functionality](#functionality)
-            - [Usability](#usability)
-            - [Reliability](#reliability)
-            - [Performance](#performance)
-            - [Supportability](#supportability)
-        - [Design limitations and our solutions](#design-limitations-and-our-solutions)
-    - [Implementation](#implementation)
-        - [The Hardware](#the-hardware)
-                - [Control Module Schematic](#control-module-schematic)
-                - [Control Module PCB](#control-module-pcb)
-                - [Bill of Materials](#bill-of-materials)
-        - [The Software](#the-software)
-            - [Tunable functionality](#tunable-functionality)
-            - [Adding an integrator to the input](#adding-an-integrator-to-the-input)
-            - [The slow PWM code](#the-slow-pwm-code)
-            - [Debug features](#debug-features)
+- [Introduction](#introduction)
+- [Design Process](#design-process)
+    - [Design Specifications](#design-specifications)
+        - [Functionality](#functionality)
+        - [Usability](#usability)
+        - [Reliability](#reliability)
+        - [Performance](#performance)
+        - [Supportability](#supportability)
+    - [Design limitations and our solutions](#design-limitations-and-our-solutions)
+- [Implementation](#implementation)
+    - [The Hardware](#the-hardware)
+    - [Control Module Schematic](#control-module-schematic)
+    - [Control Module PCB](#control-module-pcb)
+    - [Bill of Materials](#bill-of-materials)
+    - [The Software](#the-software)
+        - [Tunable functionality](#tunable-functionality)
+        - [Adding an integrator to the input](#adding-an-integrator-to-the-input)
+        - [The slow PWM code](#the-slow-pwm-code)
+        - [Debug features](#debug-features)
+        - [Sample output](#sample-output)
+- [Recommendations](#recommendations)
+    - [Mistakes in the design](#mistakes-in-the-design)
+    - [Refining our design](#refining-our-design)
+    - [Choosing your own components](#choosing-your-own-components)
 
 <!-- /TOC -->
 
@@ -81,16 +88,19 @@ The control module boasts
 * Expansion port to allow the addition of another module, with a jumper to select between 5V and 3.3V.
 * MOSFET Circuits to isolate 3.3V circuits from 5V circuits.
 * I2C Repeaters to isolate capacitance as well as step up I2C voltages from 3.3V to 5V
-##### Control Module Schematic
+
+### Control Module Schematic
+This is the schematic for the control module which gives an overview of all the components that is used in the PCB. Most of the circuits were designed using the recommended circuits given in each component data sheet while the connectors were designed to map the exact pin configurations as the flow and light module.
 ![Control Module Schematic](https://imgur.com/GXw5ZXs.jpg)
 
-The schematic above shows the connections between different components within for the PCB.
-##### Control Module PCB
+The schematic above shows the connections between different components for the PCB.
+### Control Module PCB
+This is the PCB layout for the control module which shows how the different components are laid out on the PCB and how the tracks connect each component. Indeed this PCB has been designed to be as compact as possible and to improve the user's ability to change parameters. Therefore the two trimmers for the bounds are grouped together while the timmer to adjust the cycle period is on it's own. More consideration could be put into the placement to reduce number if viases on the PCB. 
 ![Control Module Schematic](https://github.com/valveteam/documentation/blob/master/submodules/control_res/control_pcb_box.jpg?raw=true)
 
 The image above shows the PCB layout. Please note the following:
 - Ground planes are **not** shown. 
-##### Bill of Materials
+### Bill of Materials
 | Description                                        | Model                | Quantity | Price/Unit |        | 
 |----------------------------------------------------|----------------------|----------|------------|--------| 
 | 10uF Capacitors                                    | 10uF                 | 4        | £0.15      | £0.59  | 
@@ -119,6 +129,12 @@ The software uses standard Arduino libraries as well as a BH1750 library for the
 * [Integrated Input](#adding-an-integrator-to-the-input)
 * ['Slow' PWM](#the-slow-pwm-code)
 * [Serial Debug](#debug-features)
+These features which are explained in more detail later are incoperated into the software to ensure robust and reliable operation of the circuits. 
+
+![Software flow chart](https://github.com/valveteam/documentation/blob/master/submodules/control_res/control_flow_chart.png?raw=true)
+
+From the flow chart above, we can see that the system boots up in a state where all the outputs are zero so that in the odd event that loop code does not run, the valve will be closed and no current will be flowing out of the H-bridges. Moreover, when reading the light input, the light levels are averaged across the period of the duty cycle so that we are determining the flow rate of the water reactor based on the total amount of light incident on the phtocatalytic filter. By using a 'slow' PWM, we are able to obtain a linear flow that varies from 0% (always closed) to 100% (always open) from the solenoid valve. Finally, the serial debug flushes all the variables used in deciding on the flow rate onto the serial for the user to read before returning to top of the loop function again.  
+
 ####  Tunable functionality
 The three trimmers have output voltages ranging from 0V to 5V. These voltage inputs are then fed into the Arduino's analog input pins to return an integer value between 0 to 1023. We have then integrated this input into the code so that the lower and upper trigger bounds can be varied. 
 ```cpp
@@ -176,7 +192,23 @@ By using the Arduino IDE, we can obtain the period of the duty cycle, light leve
   Serial.print(percentage); 
   Serial.println("%"); 
 ```
-***Sample output***
-![Serial Output](https://github.com/valveteam/control-module/blob/master/Code/Control/control_bh1750/serial_output.JPG?raw=true)
+#### Sample output
 
-## Recommendations and further improvements
+These are the values which are being output by the serial output. By simply running the serial monitor on the Arduino IDE, the user can easily monitor all the crucial parameters of the system. No programming knowledge is required for this functionality which should make it easier for data collection as well as calibrating multiple solar powered valves. 
+![Serial Output](https://github.com/valveteam/documentation/blob/master/submodules/control_res/serial_output.png?raw=true)
+
+## Recommendations
+In our testing the control module satisfies all the design specifications that was defined at the beginning of the document. Indeed this is satisfactory but there are several possible improvements and changes that could be made to improve the design further in terms of costs and simplicity. 
+
+### Mistakes in the design
+* In our designs we wrongly connected AREF to GROUND when it should in fact have been left floating. See documentation on the Arduino website [here](https://www.arduino.cc/reference/en/language/functions/analog-io/analogreference/).
+* The I2C repeaters will cause an Arduino malfunction due to lak of pull up resistors on the control board. See PCA9517 documentation through [here](http://www.ti.com/lit/ds/symlink/pca9517.pdf).
+
+### Refining our design
+* When deployed and after all the debugging and adjustments have been made, a better PWM can be realised by changing the way the current code handles cases at which the pulse width is less than 50ms (20 Hz) by changing the pulse width instead of setting a threshold for the width upon achieving a certain rate. That way, we can technically achieve extremely low duty cycles for really delicate applications.
+* Remove redundancies. We have included several extra components for debugging and testing purposes. For this circuit we included two I2C repeaters so that we can easily interface between the two different I2C light sensors.
+* When deployed and after all the debugging and adjustments have been made, a better PWM can be realised by changing the way the current code handles cases at which the pulse width is less than 50ms (20 Hz) by changing the pulse width instead of setting a threshold for the width upon achieving a certain rate. That way, we can technically achieve extremely low duty cycles for really delicate applications.
+
+### Choosing your own components
+* The Arduino Micro was selected because of it's simplicity as well as having a lot of documentation on it's capabilities and applications online. Other microcontrollers could also be used but careful consideration to the design objectives must be made so that it can be achieved. 
+* Neglecting the I2C repeaters may be OK. Since the Arduino has an input HIGH of 3V, it would still be functional however, the noise margin is relatively small. Moreover, the capacitance may be detrimental to it's performance over a long distance. 
